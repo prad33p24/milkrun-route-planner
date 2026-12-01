@@ -26,6 +26,7 @@ Owner: Pradeep (logistics background, not a developer) — explain in plain lang
 | `centroid-mapper.html` | Centroid Mapper — **one input file, 4 columns** (origin & destination in the same file) |
 | `distance-calculator.html` | Distance Calculator — origin & destination pincodes. Has its own hub card in `index.html` |
 | `loading-simulation/` | Loading Simulation — **built output** served by the site (don't edit by hand) |
+| `volheat/` | **volheat** — Python command-line tool (not a web page): volume heat maps (DC / source bubble maps, density, flows, state × DC matrix) from PO/shipment data. Uses the shared pincode master copied to `volheat/data/pincodes.csv`. Only the made-up `projects/example_inbound` is committed; client project folders are git-ignored (public repo). Built step by step; see `volheat/README.md` |
 | `loading-simulation-src/` | Loading Simulation **source** (React + TypeScript + Three.js, Vite) |
 
 ## Loading Simulation (summary of agreed behaviour)

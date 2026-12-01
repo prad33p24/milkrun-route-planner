@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.venv/
+# Public repo: only the made-up example project is committed.
+# Client projects (config, data, locations, outputs) stay on your computer.
+projects/*
+!projects/example_inbound/
+projects/example_inbound/output/

@@ -1,0 +1,204 @@
+Report: made-up example data
+
+
+CBM,Source,DC Code,DC Location,Month,Vendor,Qty,D/C
+23.2,Noida,D2,North DC B,May-25,Vendor 2,32,S
+26.41,Pune,D4,South DC,Apr-25,Vendor 8,2,S
+17.88,Noida,D4,South DC,Jun-25,Vendor 8,18,S
+24.05,Noida,D2,North DC B,May-25,Vendor 1,2,H
+37.63,Ahmedabad,D1,North DC A,Jun-25,Vendor 4,28,S
+30.78,Ahmedabad,D2,North DC B,Jun-25,Vendor 4,23,S
+30.68,Chennai,D2,North DC B,Apr-25,Vendor 7,36,S
+8.25,,D1,North DC A,May-25,Vendor 2,48,S
+20.8,,D4,South DC,Apr-25,Vendor 5,19,S
+34.0,NA,D4,South DC,May-25,Vendor 10,3,S
+17.16,Pune,D4,South DC,May-25,Vendor 9,45,S
+4.37,,D3,West DC,Jun-25,Vendor 2,50,S
+15.45,,D4,South DC,Apr-25,Vendor 8,3,S
+26.24,Pune,D4,South DC,Jun-25,Vendor 4,1,S
+16.77,Chennai,D2,North DC B,Jun-25,Vendor 6,30,S
+15.96,,D1,North DC A,Jun-25,Vendor 3,34,S
+17.62,Noida,D2,North DC B,May-25,Vendor 6,37,S
+19.91,Chennai,D4,South DC,May-25,Vendor 6,1,S
+18.87,Noida,D3,West DC,Apr-25,Vendor 11,12,S
+34.58,NA,D2,North DC B,May-25,Vendor 1,44,S
+18.67,Chennai,D1,North DC A,Apr-25,Vendor 5,8,S
+14.43,Noida,D2,North DC B,Apr-25,Vendor 3,17,S
+26.61,,D2,North DC B,Jun-25,Vendor 5,30,S
+19.48,Noida,D4,South DC,May-25,Vendor 7,22,S
+11.08,Chennai,D2,North DC B,Jun-25,Vendor 9,14,S
+32.86,Noida,D4,South DC,Apr-25,Vendor 1,26,S
+18.38,NA,D2,North DC B,Jun-25,Vendor 7,35,S
+9.7,,D4,South DC,Apr-25,Vendor 7,44,S
+26.73,Ahmedabad,D3,West DC,Apr-25,Vendor 12,20,S
+35.15,Chennai,D2,North DC B,Apr-25,Vendor 2,20,S
+30.01,Ahmedabad,D3,West DC,Jun-25,Vendor 5,9,H
+24.03,Pune,D1,North DC A,Jun-25,Vendor 8,11,S
+15.74,Chennai,D1,North DC A,Apr-25,Vendor 4,37,S
+24.06,Ahmedabad,D4,South DC,Apr-25,Vendor 11,25,S
+1.67,NA,D4,South DC,May-25,Vendor 5,2,S
+32.63,NA,D3,West DC,Apr-25,Vendor 6,28,S
+33.67,NA,D1,North DC A,May-25,Vendor 11,35,S
+3.55,Noida,D2,North DC B,Apr-25,Vendor 3,11,S
+11.45,Chennai,D2,North DC B,Jun-25,Vendor 9,17,S
+5.44,Pune,D3,West DC,Jun-25,Vendor 12,32,S
+13.51,Ahmedabad,D1,North DC A,Apr-25,Vendor 7,10,S
+5.47,NA,D3,West DC,May-25,Vendor 2,37,S
+38.14,Chennai,D1,North DC A,May-25,Vendor 10,35,S
+35.97,Noida,D4,South DC,Apr-25,Vendor 5,1,S
+4.58,Noida,D1,North DC A,Apr-25,Vendor 4,16,S
+7.32,Ahmedabad,D4,South DC,Apr-25,Vendor 11,16,S
+17.97,Ahmedabad,D1,North DC A,Jun-25,Vendor 5,36,S
+13.26,Pune,D4,South DC,Jun-25,Vendor 6,3,H
+29.33,Chennai,D3,West DC,May-25,Vendor 7,21,S
+36.62,NA,D1,North DC A,May-25,Vendor 2,17,S
+26.81,Chennai,D4,South DC,Apr-25,Vendor 9,14,S
+15.06,Chennai,D2,North DC B,Apr-25,Vendor 8,6,S
+37.69,Ahmedabad,D3,West DC,May-25,Vendor 1,21,S
+10.59,Noida,D3,West DC,Jun-25,Vendor 10,38,S
+10.56,Noida,D1,North DC A,Apr-25,Vendor 7,5,S
+29.44,Noida,D1,North DC A,Jun-25,Vendor 1,19,S
+20.24,Pune,D3,West DC,Apr-25,Vendor 9,50,S
+20.86,,D1,North DC A,Apr-25,Vendor 3,50,S
+33.04,Chennai,D2,North DC B,May-25,Vendor 2,46,S
+5.93,Pune,D3,West DC,Apr-25,Vendor 9,47,H
+33.02,NA,D3,West DC,Jun-25,Vendor 9,48,S
+7.95,Ahmedabad,D2,North DC B,Jun-25,Vendor 3,4,S
+10.85,Noida,D2,North DC B,Jun-25,Vendor 8,28,S
+34.2,Ahmedabad,D4,South DC,Apr-25,Vendor 7,22,S
+1.95,,D4,South DC,May-25,Vendor 10,2,S
+23.62,NA,D3,West DC,Apr-25,Vendor 3,17,S
+16.51,Ahmedabad,D3,West DC,Apr-25,Vendor 10,6,S
+7.93,Chennai,D1,North DC A,Jun-25,Vendor 11,29,S
+10.3,Ahmedabad,D2,North DC B,Jun-25,Vendor 8,15,S
+22.86,,D3,West DC,Jun-25,Vendor 5,42,S
+30.76,,D1,North DC A,May-25,Vendor 3,33,S
+13.16,,D2,North DC B,May-25,Vendor 9,24,S
+24.19,Noida,D4,South DC,Jun-25,Vendor 9,37,S
+10.77,Pune,D2,North DC B,Jun-25,Vendor 12,49,S
+27.58,,D4,South DC,Jun-25,Vendor 6,25,S
+22.22,Noida,D2,North DC B,Jun-25,Vendor 2,17,S
+29.74,Noida,D3,West DC,Apr-25,Vendor 10,43,S
+18.36,Pune,D1,North DC A,May-25,Vendor 7,26,S
+18.09,NA,D3,West DC,May-25,Vendor 4,8,S
+36.46,,D4,South DC,May-25,Vendor 5,16,S
+38.43,NA,D1,North DC A,May-25,Vendor 10,2,H
+33.58,Pune,D2,North DC B,Apr-25,Vendor 5,10,S
+13.13,Chennai,D3,West DC,Jun-25,Vendor 8,11,S
+17.38,Noida,D4,South DC,Apr-25,Vendor 10,25,S
+36.26,Noida,D1,North DC A,Apr-25,Vendor 10,48,H
+38.63,,D3,West DC,Jun-25,Vendor 3,5,S
+18.05,,D3,West DC,May-25,Vendor 9,21,H
+29.0,Chennai,D4,South DC,May-25,Vendor 9,26,S
+5.41,Ahmedabad,D4,South DC,May-25,Vendor 4,36,H
+25.79,,D3,West DC,Jun-25,Vendor 12,33,S
+24.43,NA,D4,South DC,May-25,Vendor 12,46,S
+28.41,Ahmedabad,D3,West DC,Jun-25,Vendor 11,34,S
+27.46,NA,D1,North DC A,May-25,Vendor 7,22,S
+20.22,,D1,North DC A,Apr-25,Vendor 11,42,S
+16.87,,D1,North DC A,Apr-25,Vendor 11,50,S
+34.0,Noida,D3,West DC,Jun-25,Vendor 1,23,S
+35.08,NA,D4,South DC,May-25,Vendor 3,30,S
+7.62,NA,D4,South DC,Apr-25,Vendor 5,33,S
+3.72,Noida,D4,South DC,Jun-25,Vendor 8,2,S
+27.93,Ahmedabad,D2,North DC B,Jun-25,Vendor 12,18,S
+21.6,Pune,D2,North DC B,May-25,Vendor 5,5,S
+19.25,NA,D3,West DC,Jun-25,Vendor 1,11,S
+14.88,,D3,West DC,Apr-25,Vendor 7,36,S
+31.8,NA,D4,South DC,May-25,Vendor 12,15,S
+33.91,Noida,D2,North DC B,Jun-25,Vendor 7,21,S
+31.63,Pune,D2,North DC B,Apr-25,Vendor 11,47,S
+23.68,,D4,South DC,Apr-25,Vendor 10,17,S
+6.41,Pune,D2,North DC B,Jun-25,Vendor 8,24,S
+10.38,,D4,South DC,Apr-25,Vendor 12,44,S
+9.88,Chennai,D1,North DC A,May-25,Vendor 2,12,H
+35.67,Pune,D1,North DC A,Jun-25,Vendor 1,32,S
+14.36,Chennai,D4,South DC,Apr-25,Vendor 10,45,S
+16.59,Ahmedabad,D2,North DC B,May-25,Vendor 7,49,S
+10.19,Chennai,D2,North DC B,May-25,Vendor 9,38,S
+28.88,Chennai,D4,South DC,May-25,Vendor 10,8,S
+2.8,Noida,D1,North DC A,May-25,Vendor 6,25,S
+36.83,Ahmedabad,D3,West DC,Apr-25,Vendor 11,10,S
+1.59,Pune,D1,North DC A,Jun-25,Vendor 9,4,S
+6.07,Ahmedabad,D3,West DC,Jun-25,Vendor 5,1,H
+21.47,Pune,D1,North DC A,Apr-25,Vendor 5,50,S
+8.41,Ahmedabad,D1,North DC A,Jun-25,Vendor 3,48,S
+26.86,Ahmedabad,D2,North DC B,May-25,Vendor 11,18,S
+10.57,NA,D2,North DC B,Jun-25,Vendor 3,23,S
+36.3,NA,D1,North DC A,May-25,Vendor 9,13,S
+36.88,Noida,D4,South DC,Jun-25,Vendor 5,48,S
+10.81,Noida,D1,North DC A,Apr-25,Vendor 1,14,S
+3.06,Noida,D1,North DC A,Jun-25,Vendor 8,33,S
+2.56,NA,D3,West DC,Apr-25,Vendor 8,43,S
+30.77,Ahmedabad,D4,South DC,Apr-25,Vendor 12,34,S
+32.22,Noida,D3,West DC,May-25,Vendor 1,25,S
+13.22,Pune,D3,West DC,May-25,Vendor 7,8,S
+4.67,Pune,D3,West DC,Jun-25,Vendor 9,14,S
+20.86,Ahmedabad,D3,West DC,Jun-25,Vendor 8,7,S
+21.43,NA,D4,South DC,Jun-25,Vendor 10,45,S
+35.98,Chennai,D1,North DC A,Jun-25,Vendor 3,13,S
+4.8,Chennai,D3,West DC,Apr-25,Vendor 10,5,H
+17.29,Chennai,D3,West DC,May-25,Vendor 5,21,S
+21.52,Pune,D1,North DC A,May-25,Vendor 12,21,S
+18.62,Chennai,D1,North DC A,May-25,Vendor 8,24,S
+32.81,Noida,D4,South DC,Jun-25,Vendor 1,9,H
+23.45,Chennai,D4,South DC,Apr-25,Vendor 12,37,S
+39.63,,D3,West DC,May-25,Vendor 7,20,S
+21.75,Pune,D3,West DC,Apr-25,Vendor 3,17,S
+36.37,Pune,D2,North DC B,May-25,Vendor 12,40,S
+39.17,,D1,North DC A,May-25,Vendor 12,7,S
+25.65,NA,D1,North DC A,Jun-25,Vendor 2,5,S
+26.09,Pune,D2,North DC B,Jun-25,Vendor 7,2,S
+28.7,Chennai,D4,South DC,Apr-25,Vendor 4,39,S
+17.59,,D2,North DC B,May-25,Vendor 9,13,S
+32.75,Chennai,D1,North DC A,May-25,Vendor 4,1,S
+21.06,Ahmedabad,D4,South DC,Apr-25,Vendor 7,40,S
+2.56,Ahmedabad,D4,South DC,Apr-25,Vendor 4,20,S
+22.09,Chennai,D1,North DC A,Jun-25,Vendor 12,21,S
+21.5,NA,D3,West DC,Jun-25,Vendor 7,39,S
+18.65,Pune,D3,West DC,Jun-25,Vendor 8,38,S
+10.86,Noida,D2,North DC B,May-25,Vendor 12,43,S
+17.41,Chennai,D3,West DC,Jun-25,Vendor 11,2,S
+34.01,Ahmedabad,D1,North DC A,May-25,Vendor 8,18,S
+25.8,Ahmedabad,D3,West DC,May-25,Vendor 7,30,S
+14.83,Ahmedabad,D4,South DC,Apr-25,Vendor 1,12,S
+34.46,NA,D3,West DC,May-25,Vendor 7,17,S
+29.84,,D3,West DC,May-25,Vendor 7,22,S
+9.4,Ahmedabad,D4,South DC,May-25,Vendor 12,28,S
+9.04,Pune,D2,North DC B,Apr-25,Vendor 12,2,S
+19.71,Noida,D2,North DC B,May-25,Vendor 11,47,S
+4.48,NA,D1,North DC A,Apr-25,Vendor 9,14,S
+2.83,,D3,West DC,Apr-25,Vendor 12,36,S
+39.81,,D1,North DC A,May-25,Vendor 3,31,S
+31.67,,D1,North DC A,Jun-25,Vendor 2,25,S
+12.48,NA,D4,South DC,May-25,Vendor 7,8,S
+5.13,Ahmedabad,D4,South DC,Jun-25,Vendor 12,13,S
+17.25,NA,D3,West DC,May-25,Vendor 8,41,S
+31.76,NA,D2,North DC B,May-25,Vendor 8,7,H
+37.11,,D3,West DC,May-25,Vendor 1,35,S
+30.63,Noida,D3,West DC,Apr-25,Vendor 9,18,S
+17.05,Pune,D2,North DC B,May-25,Vendor 4,27,S
+21.78,NA,D1,North DC A,Jun-25,Vendor 3,27,S
+28.12,Chennai,D4,South DC,May-25,Vendor 4,32,S
+10.42,Pune,D4,South DC,Jun-25,Vendor 3,48,S
+21.86,Noida,D4,South DC,Jun-25,Vendor 6,34,S
+13.3,Ahmedabad,D2,North DC B,May-25,Vendor 6,8,S
+28.24,Pune,D2,North DC B,Apr-25,Vendor 11,35,S
+22.96,,D1,North DC A,Apr-25,Vendor 4,37,S
+17.47,Noida,D3,West DC,Apr-25,Vendor 5,40,S
+11.93,,D2,North DC B,May-25,Vendor 5,39,S
+1.9,Chennai,D4,South DC,May-25,Vendor 3,8,S
+27.57,Noida,D2,North DC B,May-25,Vendor 2,6,S
+12.7,Pune,D1,North DC A,May-25,Vendor 9,4,S
+6.42,Ahmedabad,D1,North DC A,May-25,Vendor 12,41,S
+27.51,Chennai,D1,North DC A,Apr-25,Vendor 9,21,S
+14.74,,D1,North DC A,Jun-25,Vendor 3,39,S
+16.8,,D3,West DC,Jun-25,Vendor 10,47,S
+21.89,Ahmedabad,D4,South DC,May-25,Vendor 4,41,S
+3.1,NA,D2,North DC B,Apr-25,Vendor 3,16,S
+11.71,Noida,D4,South DC,May-25,Vendor 9,18,S
+19.46,Ahmedabad,D3,West DC,Jun-25,Vendor 2,48,S
+22.25,,D3,West DC,Jun-25,Vendor 11,38,H
+18.37,Pune,D3,West DC,Apr-25,Vendor 2,38,S
+19.88,Chennai,D2,North DC B,May-25,Vendor 5,11,S
+33.49,Ahmedabad,D4,South DC,Apr-25,Vendor 10,10,S

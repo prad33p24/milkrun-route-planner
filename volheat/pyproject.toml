@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "volheat"
+version = "0.1.0"
+description = "Volume heat maps for logistics network studies"
+requires-python = ">=3.11"
+dependencies = [
+  "pandas>=2.0",
+  "openpyxl>=3.1",
+  "pyxlsb>=1.0.10",
+  "PyYAML>=6.0",
+  "rapidfuzz>=3.0",
+]
+
+[project.optional-dependencies]
+maps = ["geopandas>=0.14", "shapely>=2.0", "matplotlib>=3.8", "adjustText>=1.0", "plotly>=5.18"]
+pptx = ["python-pptx>=0.6.23"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+volheat = "volheat.cli:main"
+
+[tool.setuptools]
+packages = ["volheat"]

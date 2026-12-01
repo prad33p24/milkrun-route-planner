@@ -1,0 +1,18 @@
+project: "example_inbound"   # made-up data for trying the tool
+input: {file: "volume.csv", header_row: 4}
+columns:
+  volume: "CBM"
+  source: "Source"
+  destination: "DC Code"
+  destination_name: "DC Location"
+  month: "Month"
+  vendor: "Vendor"
+  quantity: "Qty"
+  sign: {column: "D/C", negative_values: ["H"]}
+merge_locations: {"North DC": ["D1", "D2"]}
+unmapped_sources: ["NA", ""]
+highlight: ["North DC"]
+units_label: "CBM"
+min_flow_share: 0.005
+top_n: 15
+acceptance_checks: []
