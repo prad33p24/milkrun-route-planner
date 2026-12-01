@@ -1,1 +1,9 @@
 location_id,location_name,type,pincode,city,state,lat,lon
+D1,North DC A,dc,122001,Gurugram,Haryana,,
+D2,North DC B,dc,122413,Gurugram,Haryana,,
+D3,West DC,dc,,Bhiwandi,Maharashtra,19.2813,73.0483
+D4,South DC,dc,600001,Chennai,Tamil Nadu,,
+Noida,Noida,source,201301,Noida,Uttar Pradesh,,
+Pune,Pune,source,,Pune,Maharashtra,,
+Chennai,Chennai,source,600002,Chennai,Tamil Nadu,,
+Ahmedabad,Ahmedabad,source,,Ahmedabd,Gujarat,,

@@ -11,7 +11,7 @@ import pandas as pd
 import yaml
 
 REQUIRED = ("volume", "source", "destination")
-OPTIONAL = ("destination_name", "month", "vendor", "quantity")
+OPTIONAL = ("destination_name", "month", "vendor", "quantity", "shipment_id")
 
 
 class ConfigError(Exception):
@@ -99,15 +99,17 @@ def clean(raw: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, dict]:
         neg = {str(v).strip() for v in sign.get("negative_values", [])}
         is_neg = _text(df["_sign"]).isin(neg)
         notes["negative_rows"] = int(is_neg.sum())
+        df["is_return"] = is_neg
         df["net_volume"] = df["volume"].where(~is_neg, -df["volume"])
         df = df.drop(columns="_sign")
     else:
         notes["negative_rows"] = 0
+        df["is_return"] = False
         df["net_volume"] = df["volume"]
 
     if "quantity" in df:
         df["quantity"] = pd.to_numeric(df["quantity"], errors="coerce").fillna(0.0)
-    for c in ("source", "destination", "destination_name", "month", "vendor"):
+    for c in ("source", "destination", "destination_name", "month", "vendor", "shipment_id"):
         if c in df:
             df[c] = _text(df[c])
 

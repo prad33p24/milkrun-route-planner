@@ -15,4 +15,12 @@ highlight: ["North DC"]
 units_label: "CBM"
 min_flow_share: 0.005
 top_n: 15
-acceptance_checks: []
+# Example checks: a run fails loudly if any misses
+acceptance_checks:
+  - {name: "Lines",               metric: rows,      expected: 200}
+  - {name: "Total net CBM",       metric: total,     expected: 3586, tolerance: 1}
+  - {name: "DCs after merge",     metric: dc_count,  expected: 3}
+  - {name: "North DC CBM",        metric: dc_volume, filter: {dc: "North DC"}, expected: 1696, tolerance: 1}
+  - {name: "North DC share",      metric: dc_share,  filter: {dc: "North DC"}, expected: 0.473, tolerance: 0.0005}
+  - {name: "Matrix UP x North",   metric: matrix,    filter: {state: "Uttar Pradesh", dc: "North DC"}, expected: 185, tolerance: 1}
+  - {name: "Unmapped CBM",        metric: unmapped,  expected: 1228, tolerance: 1}
