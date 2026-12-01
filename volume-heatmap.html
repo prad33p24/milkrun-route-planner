@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Volume Heat Map — GAMANA</title>
+<style>
+  :root {
+    --navy: #1E1450; --pink: #FF2261; --green: #00E68C; --grey: #B8BAD0; --light: #F3F3F8;
+    --bg: #f1f5f9; --card: #fff; --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg);
+         color: var(--text); min-height: 100vh; padding: 28px 16px 64px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 1.75rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .sub { color: var(--muted); font-size: .92rem; margin-top: 5px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { font-size: .79rem; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+  .badge-green { background: #dcfce7; border: 1px solid #86efac; color: #15803d; }
+  .badge-pink { background: #fff0f4; border: 1px solid #ffc2d2; color: #c0103f; }
+  .badge-navy { background: #eceaf8; border: 1px solid #cfc9f0; color: var(--navy); }
+  .nav-links { margin-top: 8px; font-size: .82rem; }
+  .nav-links a { color: var(--pink); text-decoration: none; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+  .card-title { font-weight: 600; font-size: 1rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .step-num { width: 26px; height: 26px; background: var(--navy); color: #fff; border-radius: 50%; font-size: .76rem;
+              font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  label { font-size: .8rem; font-weight: 500; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=text], input[type=number], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: .9rem; font-family: inherit; background: #fff; }
+  textarea { min-height: 64px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pink); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mt { margin-top: 14px; }
+  .opt { font-size: .74rem; font-weight: 400; color: var(--muted); }
+  .btn { padding: 9px 18px; border: none; border-radius: 8px; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--pink); color: #fff; }
+  .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-ghost { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--navy); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; cursor: pointer;
+          position: relative; color: var(--muted); font-size: .88rem; }
+  .drop:hover { border-color: var(--pink); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .ok { color: #15803d; font-size: .84rem; margin-top: 8px; }
+  .alert { padding: 10px 14px; border-radius: 8px; font-size: .84rem; margin-top: 12px; white-space: pre-wrap; }
+  .alert-err { background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d; }
+  .alert-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+  .alert-ok { background: #dcfce7; border: 1px solid #86efac; color: #14532d; }
+  pre.summary { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+                font-size: .82rem; white-space: pre-wrap; line-height: 1.5; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer;
+         font-size: .85rem; color: var(--navy); }
+  .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .chart-box { border: 1px solid var(--border); border-radius: 10px; overflow: auto; background: #fff; }
+  .hidden { display: none; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  table.small { border-collapse: collapse; font-size: .8rem; margin-top: 8px; }
+  table.small td, table.small th { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+  @media (max-width: 760px) { .grid, .grid3, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF2261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="4"/><circle cx="16.5" cy="15.5" r="3"/><circle cx="17" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.4"/></svg>
+      Volume Heat Map
+    </h1>
+    <p class="sub">Where volume lands, where it comes from, and who ships to whom &mdash; from shipment or PO-level data.</p>
+    <div class="badges">
+      <span class="badge badge-green">&#10003; 19,381 pincodes built-in</span>
+      <span class="badge badge-navy">DC &amp; source maps &middot; density &middot; flows &middot; matrix</span>
+      <span class="badge badge-pink">Your data stays in your browser</span>
+    </div>
+    <div class="nav-links"><a href="index.html">&#8592; GAMANA Home</a></div>
+  </header>
+
+  <!-- 1. Data -->
+  <div class="card">
+    <div class="card-title"><div class="step-num">1</div> Volume data</div>
+    <div class="drop"><input type="file" id="volFile" accept=".xlsb,.xlsx,.xlsm,.xls,.csv,.txt" />
+      &#128203; Upload the volume file &mdash; .xlsb, .xlsx or .csv</div>
+    <div class="ok hidden" id="volOk"></div>
+    <div class="grid mt">
+      <div><label>Sheet</label><select id="sheet"></select></div>
+      <div><label>Header row <span class="opt">Excel row number</span></label><input type="number" id="headerRow" value="1" min="1" /></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn btn-ghost" id="readBtn" disabled>Read columns</button></div>
+      <div style="display:flex;align-items:flex-end"><span class="hint" id="colInfo"></span></div>
+    </div>
+  </div>
+
+  <!-- 2. Settings -->
+  <div class="card">
+    <div class="card-title"><div class="step-num">2</div> Settings
+      <span style="margin-left:auto" class="btn-row">
+        <span class="drop" style="padding:6px 12px;font-size:.8rem"><input type="file" id="cfgFile" accept=".yaml,.yml,.json" />Load settings (.yaml / .json)</span>
+        <button class="btn btn-ghost" id="saveCfg">Save settings</button>
+      </span>
+    </div>
+    <div class="grid">
+      <div><label>Volume column <span class="opt">CBM, units, kg</span></label><select id="c_volume"></select></div>
+      <div><label>Source column</label><select id="c_source"></select></div>
+      <div><label>Destination (DC) column</label><select id="c_destination"></select></div>
+      <div><label>DC name column <span class="opt">optional</span></label><select id="c_destination_name"></select></div>
+      <div><label>Month column <span class="opt">optional</span></label><select id="c_month"></select></div>
+      <div><label>Vendor column <span class="opt">optional</span></label><select id="c_vendor"></select></div>
+      <div><label>Quantity column <span class="opt">optional</span></label><select id="c_quantity"></select></div>
+      <div><label>Shipment ID column <span class="opt">optional</span></label><select id="c_shipment_id"></select></div>
+      <div><label>Return / sign column <span class="opt">optional</span></label><select id="c_sign"></select></div>
+      <div><label>Values that mean a return</label><input type="text" id="negVals" value="H" /></div>
+      <div><label>Units label</label><input type="text" id="units" value="CBM" /></div>
+      <div><label>Project name</label><input type="text" id="project" placeholder="e.g. client_inbound" /></div>
+    </div>
+    <div class="grid3 mt">
+      <div><label>Merge DCs <span class="opt">one per line: New name = code, code</span></label>
+        <textarea id="merges" placeholder="North DC = D025, D058"></textarea></div>
+      <div><label>Unmapped sources <span class="opt">comma list; (blank) = empty cell</span></label>
+        <textarea id="unmapped" placeholder="NA, Pending, Import, (blank)"></textarea>
+        <div class="hint">Kept in totals, left off the maps.</div></div>
+      <div><label>Highlight <span class="opt">comma list, shown in pink</span></label>
+        <textarea id="highlight" placeholder="North DC, West DC"></textarea></div>
+    </div>
+    <div class="grid mt">
+      <div><label>Min flow share to draw (%)</label><input type="number" id="minFlow" value="0.5" step="0.1" min="0" /></div>
+      <div><label>Top N sources on map</label><input type="number" id="topN" value="15" min="1" /></div>
+    </div>
+    <div class="mt"><label>Acceptance checks <span class="opt">optional &mdash; YAML list, same as config.yaml; shares as fractions (0.52)</span></label>
+      <textarea id="checks" style="min-height:90px" placeholder='- {name: "Lines", metric: rows, expected: 13315}
+- {name: "North DC CBM", metric: dc_volume, filter: {dc: "North DC"}, expected: 58948, tolerance: 1}'></textarea>
+      <div class="hint">Metrics: rows, total, dc_count, source_count, dc_volume, dc_share, source_volume, source_share,
+        state_volume, state_share, matrix (filter state + dc), unmapped, unmapped_share.</div></div>
+  </div>
+
+  <!-- 3. Locations -->
+  <div class="card">
+    <div class="card-title"><div class="step-num">3</div> Locations</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="tplBtn" disabled>&#11015; Download locations template (pre-filled with your DCs &amp; sources)</button>
+    </div>
+    <div class="drop mt"><input type="file" id="locFile" accept=".csv,.xlsx,.xls" />
+      &#128205; Upload locations.csv &mdash; location_id, location_name, type (dc|source), pincode, city, state, lat, lon</div>
+    <div class="ok hidden" id="locOk"></div>
+    <div class="hint">A pincode is enough. Lookup order: lat/lon you give &rarr; pincode &rarr; city / district in the stated state (exact, then close spelling).
+      Anything not found is listed and maps are not drawn &mdash; the tool never guesses. The state you give is used; disagreements are flagged.</div>
+  </div>
+
+  <!-- 4. View -->
+  <div class="card">
+    <div class="card-title"><div class="step-num">4</div> View</div>
+    <div class="grid">
+      <div><label>Measure</label><select id="measure">
+        <option value="cbm">Volume (net)</option><option value="units">Units (quantity)</option>
+        <option value="lines">Lines</option><option value="shipments">Shipments</option></select></div>
+      <div><label>Matrix rows</label><select id="level">
+        <option value="state">Origin state</option><option value="source">Source</option><option value="vendor">Vendor</option></select></div>
+      <div><label>Month from</label><select id="mFrom"><option value="">All</option></select></div>
+      <div><label>Month to</label><select id="mTo"><option value="">All</option></select></div>
+      <div><label>Only flows into DC</label><select id="fDc"><option value="">All DCs</option></select></div>
+      <div><label>Only flows from source</label><select id="fSrc"><option value="">All sources</option></select></div>
+      <div><label>Image size</label><select id="size"><option value="half">Half slide (330 &times; 254 pt)</option><option value="full">Full slide (680 &times; 254 pt)</option></select></div>
+      <div><label>Caption <span class="opt">optional, small</span></label><input type="text" id="caption" placeholder="Net inbound CBM, FY25-26" /></div>
+    </div>
+    <div class="btn-row mt"><button class="btn btn-primary" id="runBtn" disabled>Build heat maps</button>
+      <span class="hint" id="runHint">Upload data and read columns first.</span></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="results">
+    <div class="card-title">Results
+      <span style="margin-left:auto" class="btn-row">
+        <button class="btn btn-ghost" id="dlXlsx">&#11015; summary.xlsx</button>
+        <button class="btn btn-ghost hidden" id="dlUnres">&#11015; unresolved_locations.csv</button>
+      </span>
+    </div>
+    <pre class="summary" id="summary"></pre>
+    <div id="alerts"></div>
+    <div class="tabs mt" id="tabs"></div>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn btn-ghost" id="dlPng">&#11015; PNG (300 dpi)</button>
+      <button class="btn btn-ghost" id="dlSvg">&#11015; SVG</button>
+      <button class="btn btn-ghost" id="dlHtml">&#11015; Interactive HTML</button>
+      <span class="hint">Images have no title (the slide carries it). Hover for name, volume, % of total and top 3 partners.</span>
+    </div>
+    <div class="chart-box"><div id="chart"></div></div>
+  </div>
+
+  <p class="hint">Boundary: India state boundaries (official external boundary) from
+    <a href="https://github.com/datameet/maps" style="color:var(--pink)">DataMeet</a>, CC BY 4.0.
+    Python version for batch runs: <a href="https://github.com/prad33p24/milkrun-route-planner/tree/main/volheat" style="color:var(--pink)">volheat</a>.</p>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script>
+'use strict';
+// ── Look ────────────────────────────────────────────────────────────────
+const NAVY = '#1E1450', PINK = '#FF2261', GREEN = '#00E68C', GREY = '#B8BAD0', LIGHT = '#F3F3F8';
+const FONT_LABEL = "'Pilat Demi', Arial, sans-serif", FONT_BODY = "'Pilat Light', Arial, sans-serif";
+const SIZES_PT = {half: [330, 254], full: [680, 254]};
+const SCREEN_K = 2;                 // layout px per pt on screen = 96/72 * SCREEN_K
+const HEAT = [[0, LIGHT], [1, NAVY]];
+
+// ── Number formatting (Indian grouping) ─────────────────────────────────
+function inr(n, dp = 0) {
+  if (n === null || n === undefined || isNaN(n)) return '';
+  return Number(n).toLocaleString('en-IN', {minimumFractionDigits: dp, maximumFractionDigits: dp});
+}
+const pct = (x, dp = 1) => (x * 100).toFixed(dp) + '%';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+// ── State ───────────────────────────────────────────────────────────────
+let WB = null, RAW = null, HEADERS = [], ROWS_IN_FILE = 0;
+let LOCS = null, MASTER = null, GEO = null;
+let LAST = null, CURRENT_VIEW = 'dc_map';
+const COLS = ['volume', 'source', 'destination', 'destination_name', 'month', 'vendor', 'quantity', 'shipment_id', 'sign'];
+const GUESS = {
+  volume: [/^cbm$/i, /volume/i, /cbm/i], source: [/source.*correct/i, /^source/i, /origin/i, /supplier/i],
+  destination: [/buying dc$/i, /^dc( code)?$/i, /destination/i, /\bdc\b/i], destination_name: [/dc location/i, /dc name/i],
+  month: [/^month$/i, /month/i], vendor: [/vendor desc.*correct/i, /vendor desc/i, /vendor/i],
+  quantity: [/^quantity$/i, /^qty$/i, /quantity/i], shipment_id: [/shipment/i, /^po( no| number)?$/i],
+  sign: [/debit\/credit/i, /^d\/c$/i, /sign/i]
+};
+
+// ── Shared data (pincode master, boundary) ──────────────────────────────
+async function loadShared() {
+  if (!MASTER) {
+    const r = await fetch('volheat/data/pincodes_min.json');
+    if (!r.ok) throw new Error('Could not load the pincode master');
+    MASTER = await r.json();
+    MASTER.byState = {};
+    for (const [pin, v] of Object.entries(MASTER.pins)) {
+      const st = normState(MASTER.states[v[2]]);
+      (MASTER.byState[st] = MASTER.byState[st] || []).push({pin, lat: v[0], lon: v[1], state: MASTER.states[v[2]],
+        city: normPlace(v[3]), district: normPlace(v[4])});
+    }
+  }
+  if (!GEO) {
+    const r = await fetch('volheat/data/india_states.geojson');
+    if (!r.ok) throw new Error('Could not load the India boundary');
+    GEO = await r.json();
+    GEO.names = {};
+    for (const f of GEO.features) GEO.names[normState(f.properties.state)] = f.properties.state;
+    let minx = 180, miny = 90, maxx = -180, maxy = -90;
+    eachRing(GEO, ring => ring.forEach(([x, y]) => { minx = Math.min(minx, x); maxx = Math.max(maxx, x);
+      miny = Math.min(miny, y); maxy = Math.max(maxy, y); }));
+    GEO.bounds = [minx, miny, maxx, maxy];
+  }
+}
+function eachRing(geo, fn, feature) {
+  for (const f of (feature ? [feature] : geo.features)) {
+    const g = f.geometry; if (!g) continue;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    for (const poly of polys) for (const ring of poly) fn(ring, f);
+  }
+}
+function stateAt(lat, lon) {
+  for (const f of GEO.features) {
+    let inside = false;
+    const g = f.geometry; const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    for (const poly of polys) {
+      if (pointInRing(lon, lat, poly[0]) && !poly.slice(1).some(h => pointInRing(lon, lat, h))) inside = true;
+    }
+    if (inside) return f.properties.state;
+  }
+  return '';
+}
+function pointInRing(x, y, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+const normState = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+const normPlace = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// fuzzy ratio like rapidfuzz fuzz.ratio: 100 * (1 - indel / (len1 + len2))
+function ratio(a, b) {
+  if (!a.length && !b.length) return 100;
+  const m = a.length, n = b.length; let prev = new Array(n + 1).fill(0);
+  for (let i = 1; i <= m; i++) { const cur = [0];
+    for (let j = 1; j <= n; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    prev = cur; }
+  return 100 * (2 * prev[n]) / (m + n);
+}
+
+// ── Step 1: read file ───────────────────────────────────────────────────
+$('volFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const buf = await f.arrayBuffer();
+  try {
+    WB = /\.(csv|txt)$/i.test(f.name) ? XLSX.read(new TextDecoder().decode(buf), {type: 'string', raw: true})
+                                       : XLSX.read(new Uint8Array(buf), {type: 'array'});
+  } catch (err) { alert('Could not read the file: ' + err.message); return; }
+  $('sheet').innerHTML = WB.SheetNames.map(s => `<option>${esc(s)}</option>`).join('');
+  $('volOk').textContent = '✓ ' + f.name + ' — ' + WB.SheetNames.length + ' sheet(s)';
+  $('volOk').classList.remove('hidden');
+  $('readBtn').disabled = false;
+  if (PENDING_CFG) applyInputCfg(PENDING_CFG);
+  readColumns();
+});
+$('readBtn').addEventListener('click', readColumns);
+function readColumns() {
+  if (!WB) return;
+  const ws = WB.Sheets[$('sheet').value];
+  const aoa = XLSX.utils.sheet_to_json(ws, {header: 1, raw: true, defval: '', blankrows: true});
+  const h = Math.max(1, parseInt($('headerRow').value) || 1) - 1;
+  HEADERS = (aoa[h] || []).map(x => String(x).trim());
+  RAW = aoa.slice(h + 1);
+  while (RAW.length && RAW[RAW.length - 1].every(c => String(c).trim() === '')) RAW.pop();
+  ROWS_IN_FILE = RAW.length;
+  for (const k of COLS) {
+    const sel = $('c_' + k), keep = sel.dataset.want || sel.value;
+    const req = ['volume', 'source', 'destination'].includes(k);
+    sel.innerHTML = (req ? '' : '<option value="">— none —</option>') + HEADERS.map(c => `<option>${esc(c)}</option>`).join('');
+    let pick = HEADERS.includes(keep) ? keep : '';
+    if (!pick && !sel.dataset.want) for (const re of GUESS[k]) { const hit = HEADERS.find(c => re.test(c)); if (hit) { pick = hit; break; } }
+    sel.value = pick;
+  }
+  $('colInfo').textContent = `${HEADERS.length} columns, ${inr(RAW.length)} rows below the header`;
+  $('runBtn').disabled = false; $('tplBtn').disabled = false;
+  $('runHint').textContent = '';
+  refreshFilters();
+}
+['c_month', 'c_destination', 'c_destination_name', 'c_source', 'merges', 'unmapped'].forEach(id =>
+  $(id).addEventListener('change', refreshFilters));
+
+// ── Settings (config.yaml / json) ───────────────────────────────────────
+let PENDING_CFG = null;
+function listToText(a) { return (a || []).map(x => x === '' ? '(blank)' : x).join(', '); }
+function textToList(t) {
+  return String(t || '').split(/[,\n]/).map(s => s.trim()).filter(s => s.length).map(s => /^\(blank\)$/i.test(s) ? '' : s);
+}
+function applyInputCfg(c) {
+  if (c.input && c.input.sheet && WB && WB.SheetNames.includes(c.input.sheet)) $('sheet').value = c.input.sheet;
+  if (c.input && c.input.header_row) $('headerRow').value = c.input.header_row;
+}
+$('cfgFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let c;
+  try { const t = await f.text(); c = /\.json$/i.test(f.name) ? JSON.parse(t) : jsyaml.load(t); }
+  catch (err) { alert('Could not read settings: ' + err.message); return; }
+  PENDING_CFG = c;
+  applyInputCfg(c);
+  const cols = c.columns || {};
+  for (const k of COLS) {
+    const v = k === 'sign' ? (cols.sign || {}).column : cols[k];
+    $('c_' + k).dataset.want = v || '';
+    if (v) { if (![...$('c_' + k).options].some(o => o.value === v)) $('c_' + k).add(new Option(v, v)); $('c_' + k).value = v; }
+  }
+  if (cols.sign && cols.sign.negative_values) $('negVals').value = cols.sign.negative_values.join(', ');
+  $('merges').value = Object.entries(c.merge_locations || {}).map(([k, v]) => `${k} = ${v.join(', ')}`).join('\n');
+  $('unmapped').value = listToText(c.unmapped_sources);
+  $('highlight').value = listToText(c.highlight);
+  if (c.units_label) $('units').value = c.units_label;
+  if (c.project) $('project').value = c.project;
+  if (c.min_flow_share !== undefined) $('minFlow').value = +(c.min_flow_share * 100).toFixed(3);
+  if (c.top_n) $('topN').value = c.top_n;
+  $('checks').value = (c.acceptance_checks || []).length ? jsyaml.dump(c.acceptance_checks, {flowLevel: 1, lineWidth: 200}) : '';
+  if (WB) readColumns();
+  alert('Settings loaded' + (WB ? '' : ' — now upload the volume file') + '.');
+});
+function currentCfg() {
+  const cols = {};
+  for (const k of COLS) if (k !== 'sign' && $('c_' + k).value) cols[k] = $('c_' + k).value;
+  if ($('c_sign').value) cols.sign = {column: $('c_sign').value, negative_values: textToList($('negVals').value)};
+  const merges = {};
+  for (const line of $('merges').value.split('\n')) {
+    const m = line.split('='); if (m.length < 2 || !m[0].trim()) continue;
+    merges[m[0].trim()] = textToList(m.slice(1).join('='));
+  }
+  let checks = [];
+  if ($('checks').value.trim()) {
+    try { checks = jsyaml.load($('checks').value) || []; } catch (err) { throw new Error('Acceptance checks: ' + err.message); }
+  }
+  return {
+    project: $('project').value.trim(), input: {sheet: $('sheet').value, header_row: +$('headerRow').value || 1},
+    columns: cols, merge_locations: merges, unmapped_sources: textToList($('unmapped').value),
+    highlight: textToList($('highlight').value), units_label: $('units').value.trim() || 'units',
+    min_flow_share: (+$('minFlow').value || 0) / 100, top_n: +$('topN').value || 15, acceptance_checks: checks
+  };
+}
+$('saveCfg').addEventListener('click', () => {
+  let c; try { c = currentCfg(); } catch (err) { alert(err.message); return; }
+  const y = jsyaml.dump(c, {lineWidth: 200});
+  download(new Blob([y], {type: 'text/yaml'}), (c.project || 'volheat') + '_config.yaml');
+});
+
+// ── Clean ───────────────────────────────────────────────────────────────
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function monthKey(v) {               // -> 'YYYY-MM' or ''
+  if (v === '' || v === null || v === undefined) return '';
+  if (typeof v === 'number' && v > 20000 && v < 80000) {
+    const d = new Date(Math.round((v - 25569) * 86400000));
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  }
+  const s = String(v).trim();
+  let m = s.match(/^([A-Za-z]{3})[A-Za-z]*[-\s']*(\d{2}|\d{4})$/);
+  if (m) { const i = MONTHS.findIndex(x => x.toLowerCase() === m[1].toLowerCase());
+    if (i >= 0) { const y = m[2].length === 2 ? 2000 + +m[2] : +m[2]; return y + '-' + String(i + 1).padStart(2, '0'); } }
+  m = s.match(/^(\d{4})[-\/](\d{1,2})/); if (m) return m[1] + '-' + m[2].padStart(2, '0');
+  m = s.match(/^(\d{1,2})[-\/](\d{4})$/); if (m) return m[2] + '-' + m[1].padStart(2, '0');
+  m = s.match(/^\d{1,2}[-\/](\d{1,2})[-\/](\d{4})$/); if (m) return m[2] + '-' + m[1].padStart(2, '0');
+  return '';
+}
+const monthLabel = k => k ? MONTHS[+k.slice(5) - 1] + '-' + k.slice(2, 4) : '';
+
+function clean(cfg) {
+  const idx = {}; for (const k of COLS) {
+    const name = k === 'sign' ? (cfg.columns.sign || {}).column : cfg.columns[k];
+    if (name) { const i = HEADERS.indexOf(name); if (i < 0) throw new Error(`Column "${name}" not found. Columns: ${HEADERS.join(', ')}`); idx[k] = i; }
+  }
+  for (const k of ['volume', 'source', 'destination']) if (idx[k] === undefined) throw new Error(`Pick the ${k} column`);
+  const neg = new Set((cfg.columns.sign || {}).negative_values || []);
+  const unm = new Set(cfg.unmapped_sources);
+  const mergeOf = {}; for (const [t, ms] of Object.entries(cfg.merge_locations)) for (const m of ms) mergeOf[m] = t;
+  const notes = {blank: 0, nonNumeric: 0, blankVol: 0, returns: 0, merged: 0};
+  const rows = [];
+  for (const r of RAW) {
+    const used = Object.values(idx);
+    if (used.every(i => String(r[i] ?? '').trim() === '')) { notes.blank++; continue; }
+    const t = k => idx[k] === undefined ? '' : String(r[idx[k]] ?? '').trim();
+    const vRaw = r[idx.volume]; let vol = typeof vRaw === 'number' ? vRaw : parseFloat(String(vRaw).replace(/,/g, ''));
+    if (String(vRaw).trim() === '') { notes.blankVol++; vol = 0; } else if (isNaN(vol)) { notes.nonNumeric++; vol = 0; }
+    const isRet = idx.sign !== undefined && neg.has(t('sign'));
+    if (isRet) notes.returns++;
+    const dest = t('destination'), dname = t('destination_name');
+    let dc = dest; if (mergeOf[dest] !== undefined) dc = mergeOf[dest]; else if (dname && mergeOf[dname] !== undefined) dc = mergeOf[dname];
+    if (dc !== dest) notes.merged++;
+    const q = idx.quantity === undefined ? 0 : (parseFloat(String(r[idx.quantity]).replace(/,/g, '')) || 0);
+    const src = t('source');
+    rows.push({vol, net: isRet ? -vol : vol, qty: isRet ? -q : q, isRet, source: src, dest, dname, dc,
+               month: idx.month === undefined ? '' : monthKey(r[idx.month]), vendor: t('vendor'),
+               shipment: t('shipment_id'), unmapped: unm.has(src)});
+  }
+  // DC display name: merge name, else most common DC name, else code
+  const nameCount = {};
+  for (const r of rows) if (r.dc === r.dest && r.dname) { const m = nameCount[r.dc] = nameCount[r.dc] || {}; m[r.dname] = (m[r.dname] || 0) + 1; }
+  for (const r of rows) {
+    const m = nameCount[r.dc]; r.dcName = r.dc !== r.dest ? r.dc : (m ? Object.entries(m).sort((a, b) => b[1] - a[1])[0][0] : r.dc);
+  }
+  return {rows, notes};
+}
+
+// ── Locations ───────────────────────────────────────────────────────────
+$('tplBtn').addEventListener('click', () => {
+  let cfg, res; try { cfg = currentCfg(); res = clean(cfg); } catch (err) { alert(err.message); return; }
+  const dcs = new Map(); for (const r of res.rows) if (!dcs.has(r.dc)) dcs.set(r.dc, r.dcName);
+  const srcs = [...new Set(res.rows.filter(r => !r.unmapped && r.source).map(r => r.source))].sort();
+  const lines = [['location_id', 'location_name', 'type', 'pincode', 'city', 'state', 'lat', 'lon']];
+  for (const [id, name] of dcs) lines.push([id, name, 'dc', '', '', '', '', '']);
+  for (const s of srcs) lines.push([s, s, 'source', '', '', '', '', '']);
+  download(new Blob([toCsv(lines)], {type: 'text/csv'}), 'locations.csv');
+});
+$('locFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const buf = await f.arrayBuffer();
+  const wb = /\.csv$/i.test(f.name) ? XLSX.read(new TextDecoder().decode(buf), {type: 'string', raw: true}) : XLSX.read(new Uint8Array(buf), {type: 'array'});
+  const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: false, defval: ''});
+  const h = aoa[0].map(x => String(x).trim().toLowerCase());
+  const need = ['location_id', 'type'];
+  if (need.some(k => !h.includes(k))) { alert('locations file needs columns: location_id, location_name, type, pincode, city, state, lat, lon'); return; }
+  LOCS = aoa.slice(1).filter(r => r.some(c => String(c).trim())).map(r => {
+    const g = k => { const i = h.indexOf(k); return i < 0 ? '' : String(r[i] ?? '').trim(); };
+    return {id: g('location_id'), name: g('location_name'), type: g('type').toLowerCase(), pincode: g('pincode').replace(/\.0$/, ''),
+            city: g('city'), state: g('state'), lat: parseFloat(g('lat')), lon: parseFloat(g('lon'))};
+  });
+  $('locOk').textContent = `✓ ${f.name} — ${LOCS.filter(l => l.type === 'dc').length} DCs, ${LOCS.filter(l => l.type === 'source').length} sources`;
+  $('locOk').classList.remove('hidden');
+});
+
+function resolveLocations() {
+  const out = [];
+  for (const l of LOCS || []) {
+    let res = null;
+    if (!isNaN(l.lat) && !isNaN(l.lon)) res = {lat: l.lat, lon: l.lon, state: stateAt(l.lat, l.lon) || l.state, method: 'lat/lon given', note: ''};
+    else if (l.pincode && MASTER.pins[l.pincode]) {
+      const v = MASTER.pins[l.pincode]; let st = MASTER.states[v[2]], note = '';
+      if (!GEO.names[normState(st)]) { const s2 = stateAt(v[0], v[1]); note = `master state "${st}" replaced by boundary state "${s2}"`; st = s2 || st; }
+      res = {lat: v[0], lon: v[1], state: st, method: 'pincode', note};
+    } else {
+      const pool = MASTER.byState[normState(l.state)] || [], n = normPlace(l.city);
+      if (n && pool.length) {
+        for (const col of ['city', 'district']) {
+          const hit = pool.filter(p => p[col] === n);
+          if (hit.length) { res = {lat: avg(hit, 'lat'), lon: avg(hit, 'lon'), state: hit[0].state, method: col + ' exact', note: ''}; break; }
+        }
+        if (!res) for (const col of ['city', 'district']) {
+          let best = null, bs = 0;
+          for (const name of new Set(pool.map(p => p[col]))) { if (!name) continue; const s = ratio(n, name); if (s > bs) { bs = s; best = name; } }
+          if (best && bs >= 90) { const hit = pool.filter(p => p[col] === best);
+            res = {lat: avg(hit, 'lat'), lon: avg(hit, 'lon'), state: hit[0].state, method: `${col} fuzzy ${bs.toFixed(0)}: ${best}`, note: ''}; break; }
+        }
+      }
+    }
+    out.push({...l, ...(res || {lat: null, lon: null, state: '', method: 'unresolved',
+      note: l.pincode ? 'pincode not in master and no city match in the stated state' : l.city ? 'no pincode; city not found in the stated state' : 'no pincode, city or lat/lon'})});
+  }
+  return out;
+}
+const avg = (a, k) => a.reduce((s, x) => s + x[k], 0) / a.length;
+
+function attach(rows, resolved, cfg) {
+  const missing = [];
+  const pick = (type, value, aliases) => {
+    const sub = resolved.filter(l => l.type === type);
+    for (const c of [value, ...(aliases || [])]) {
+      const hit = sub.find(l => l.id === c) || sub.find(l => l.name && l.name === c);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const dcLoc = {}, srcLoc = {};
+  for (const dc of new Set(rows.map(r => r.dc))) {
+    const h = pick('dc', dc, cfg.merge_locations[dc]);
+    dcLoc[dc] = h && h.method !== 'unresolved' ? h : null;
+    if (!dcLoc[dc] && dc) missing.push({type: 'dc', value: dc, reason: h ? h.note : 'not in locations file'});
+  }
+  for (const s of new Set(rows.filter(r => !r.unmapped).map(r => r.source))) {
+    const h = pick('source', s);
+    srcLoc[s] = h && h.method !== 'unresolved' ? h : null;
+    if (!srcLoc[s] && s) missing.push({type: 'source', value: s, reason: h ? h.note : 'not in locations file'});
+    if (!srcLoc[s] && h) srcLoc[s] = {lat: null, lon: null, state: h.state, state_given: h.state};
+  }
+  for (const r of rows) {
+    const d = dcLoc[r.dc], s = srcLoc[r.source];
+    r.dcLat = d ? d.lat : null; r.dcLon = d ? d.lon : null;
+    r.srcLat = s && s.lat !== null ? s.lat : null; r.srcLon = s && s.lon !== null ? s.lon : null;
+    // the state you gave wins; disagreements are reported
+    r.state = r.unmapped ? 'Unmapped' : (s ? ((LOCS.find(l => l.type === 'source' && (l.id === r.source || l.name === r.source)) || {}).state || s.state || 'Unresolved') : 'Unresolved');
+  }
+  return missing;
+}
+
+// ── Aggregation ─────────────────────────────────────────────────────────
+function valueOf(r, measure) { return measure === 'cbm' ? r.net : measure === 'units' ? r.qty : 1; }
+function groupSum(rows, keyFn, measure) {
+  const m = new Map();
+  if (measure === 'shipments' && rows.some(r => r.shipment)) {
+    const sets = new Map();
+    for (const r of rows) { const k = keyFn(r); if (!sets.has(k)) sets.set(k, new Set()); sets.get(k).add(r.shipment); }
+    for (const [k, s] of sets) m.set(k, s.size);
+    return m;
+  }
+  for (const r of rows) { const k = keyFn(r); m.set(k, (m.get(k) || 0) + r.v); }
+  return m;
+}
+function rank(map, total, extra) {
+  const t = [...map].map(([k, v]) => ({key: k, value: v})).sort((a, b) => b.value - a.value);
+  let cum = 0; t.forEach((x, i) => { x.rank = i + 1; x.share = total ? x.value / total : 0; cum += x.share; x.cum_share = cum; if (extra) Object.assign(x, extra(x.key)); });
+  return t;
+}
+function buildMatrix(rows, measure, rowKey) {
+  const m = groupSum(rows, r => r[rowKey] + '\u0001' + r.dcName, measure);
+  const rowT = new Map(), colT = new Map();
+  for (const [k, v] of m) { const [a, b] = k.split('\u0001'); rowT.set(a, (rowT.get(a) || 0) + v); colT.set(b, (colT.get(b) || 0) + v); }
+  const special = ['Unresolved', 'Unmapped'];
+  const rowsOrd = [...rowT].filter(([k]) => !special.includes(k)).sort((a, b) => b[1] - a[1]).map(x => x[0])
+    .concat(special.filter(s => rowT.has(s)));
+  const colsOrd = [...colT].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const cell = (a, b) => m.get(a + '\u0001' + b) || 0;
+  return {rows: rowsOrd, cols: colsOrd, cell, rowT, colT, total: [...rowT.values()].reduce((s, x) => s + x, 0)};
+}
+function build(rows, cfg, measure, rowKey) {
+  for (const r of rows) r.v = valueOf(r, measure);
+  const total = measure === 'shipments' && rows.some(r => r.shipment) ? new Set(rows.map(r => r.shipment)).size : rows.reduce((s, r) => s + r.v, 0);
+  const hl = new Set(cfg.highlight);
+  const dcNames = {}; rows.forEach(r => dcNames[r.dc] = r.dcName);
+  const srcInfo = {}; rows.forEach(r => srcInfo[r.source] = {state: r.state, unmapped: r.unmapped});
+  return {
+    total,
+    byDc: rank(groupSum(rows, r => r.dc, measure), total, k => ({dc_name: dcNames[k], highlight: hl.has(k) || hl.has(dcNames[k])})),
+    bySource: rank(groupSum(rows, r => r.source, measure), total, k => ({...srcInfo[k], highlight: hl.has(k)})),
+    byState: rank(groupSum(rows, r => r.state, measure), total),
+    byVendor: rows.some(r => r.vendor) ? rank(groupSum(rows, r => r.vendor, measure), total) : [],
+    matrix: buildMatrix(rows, measure, rowKey),
+    stateMatrix: buildMatrix(rows, measure, 'state'),
+    flows: [...groupSum(rows.filter(r => !r.unmapped), r => r.source + '\u0001' + r.dcName, measure)]
+      .map(([k, v]) => { const [s, d] = k.split('\u0001'); return {source: s, dc_name: d, value: v, share: total ? v / total : 0}; })
+      .sort((a, b) => b.value - a.value),
+    unmapped: [...groupSum(rows.filter(r => r.unmapped), r => r.source, measure)]
+      .map(([k, v]) => ({source: k || '(blank)', value: v, share: total ? v / total : 0})).sort((a, b) => b.value - a.value)
+  };
+}
+
+// ── Acceptance checks ───────────────────────────────────────────────────
+const asList = v => Array.isArray(v) ? v : [v];
+function metric(chk, rows, T) {
+  const f = chk.filter || {};
+  const dcPick = () => T.byDc.filter(x => asList(f.dc).includes(x.key) || asList(f.dc).includes(x.dc_name)).reduce((s, x) => s + x.value, 0);
+  const pick = (t, key) => t.filter(x => asList(f[key]).includes(x.key)).reduce((s, x) => s + x.value, 0);
+  const um = T.unmapped.reduce((s, x) => s + x.value, 0);
+  switch (chk.metric) {
+    case 'rows': return rows.length;
+    case 'total': return T.total;
+    case 'dc_count': return new Set(rows.map(r => r.dc)).size;
+    case 'source_count': return new Set(rows.map(r => r.source)).size;
+    case 'dc_volume': return dcPick();
+    case 'dc_share': return dcPick() / T.total;
+    case 'source_volume': return pick(T.bySource, 'source');
+    case 'source_share': return pick(T.bySource, 'source') / T.total;
+    case 'state_volume': return pick(T.byState, 'state');
+    case 'state_share': return pick(T.byState, 'state') / T.total;
+    case 'matrix': {
+      const M = T.stateMatrix; const dcn = M.cols.includes(f.dc) ? f.dc : (rows.find(r => r.dc === f.dc) || {}).dcName;
+      return M.cell(f.state, dcn);
+    }
+    case 'unmapped': return um;
+    case 'unmapped_share': return um / T.total;
+    default: throw new Error('unknown metric ' + chk.metric);
+  }
+}
+function runChecks(cfg, rows, T) {
+  return (cfg.acceptance_checks || []).map(c => {
+    const exp = +c.expected, tol = c.tolerance !== undefined ? +c.tolerance : (Math.abs(exp) >= 1 ? 0.5 : 0.0005);
+    try { const got = metric(c, rows, T); return {check: c.name || c.metric, expected: exp, actual: got, tolerance: tol, result: Math.abs(got - exp) <= tol ? 'PASS' : 'FAIL'}; }
+    catch (err) { return {check: c.name || c.metric, expected: exp, actual: null, tolerance: tol, result: 'ERROR: ' + err.message}; }
+  });
+}
+
+// ── Filters UI ──────────────────────────────────────────────────────────
+function refreshFilters() {
+  if (!RAW) return;
+  let res; try { res = clean(currentCfg()); } catch (err) { return; }
+  const months = [...new Set(res.rows.map(r => r.month).filter(Boolean))].sort();
+  for (const id of ['mFrom', 'mTo']) { const keep = $(id).value;
+    $(id).innerHTML = '<option value="">All</option>' + months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+    if (months.includes(keep)) $(id).value = keep; }
+  const dcs = [...new Set(res.rows.map(r => r.dcName))].sort(), srcs = [...new Set(res.rows.map(r => r.source).filter(Boolean))].sort();
+  const kd = $('fDc').value, ks = $('fSrc').value;
+  $('fDc').innerHTML = '<option value="">All DCs</option>' + dcs.map(d => `<option>${esc(d)}</option>`).join(''); $('fDc').value = dcs.includes(kd) ? kd : '';
+  $('fSrc').innerHTML = '<option value="">All sources</option>' + srcs.map(d => `<option>${esc(d)}</option>`).join(''); $('fSrc').value = srcs.includes(ks) ? ks : '';
+}
+
+// ── Run ─────────────────────────────────────────────────────────────────
+$('runBtn').addEventListener('click', async () => {
+  $('runBtn').disabled = true; $('runBtn').textContent = 'Building…';
+  try { await run(); } catch (err) { alert(err.message); console.error(err); }
+  $('runBtn').disabled = false; $('runBtn').textContent = 'Build heat maps';
+});
+
+async function run() {
+  await loadShared();
+  const cfg = currentCfg();
+  const measure = $('measure').value, level = $('level').value;
+  if (measure === 'units' && !cfg.columns.quantity) throw new Error('Measure "Units" needs the Quantity column.');
+  if (level === 'vendor' && !cfg.columns.vendor) throw new Error('Matrix rows "Vendor" needs the Vendor column.');
+  const {rows, notes} = clean(cfg);
+  const resolved = LOCS ? resolveLocations() : [];
+  const missing = LOCS ? attach(rows, resolved, cfg) : (rows.forEach(r => { r.state = r.unmapped ? 'Unmapped' : 'Unresolved'; r.dcLat = r.srcLat = null; }), []);
+  const unresolved = [...missing];
+  for (const l of resolved.filter(l => l.method === 'unresolved')) if (!unresolved.some(u => u.value === l.id)) unresolved.push({type: l.type, value: l.id, reason: l.note});
+  // state mismatch: the state you gave vs the looked-up state
+  const stateMis = (LOCS || []).map((l, i) => ({l, r: resolved[i]})).filter(({l, r}) => r && r.method !== 'unresolved' && l.state &&
+    normState(l.state) !== normState(r.method === 'lat/lon given' ? (stateAt(r.lat, r.lon) || l.state) : r.state));
+
+  // filters
+  const mFrom = $('mFrom').value, mTo = $('mTo').value, fDc = $('fDc').value, fSrc = $('fSrc').value;
+  const filtered = !!(mFrom || mTo || fDc || fSrc);
+  let view = rows;
+  if (mFrom) view = view.filter(r => r.month && r.month >= mFrom);
+  if (mTo) view = view.filter(r => r.month && r.month <= mTo);
+  if (fDc) view = view.filter(r => r.dcName === fDc || r.dc === fDc);
+  if (fSrc) view = view.filter(r => r.source === fSrc);
+  if (!view.length) throw new Error('The filters leave no rows.');
+  const rowKey = {state: 'state', source: 'source', vendor: 'vendor'}[level];
+  const T = build(view, cfg, measure, rowKey);
+  let checks = [];
+  if (!filtered && measure === 'cbm') { const full = build(rows, cfg, 'cbm', 'state'); checks = runChecks(cfg, rows, full); build(view, cfg, measure, rowKey); }
+  const units = measure === 'cbm' ? cfg.units_label : measure;
+
+  // summary text
+  const total = rows.reduce((s, r) => s + r.net, 0), gross = rows.reduce((s, r) => s + r.vol, 0);
+  const um = rows.filter(r => r.unmapped).reduce((s, r) => s + r.net, 0);
+  const L = [];
+  L.push(`Project: ${cfg.project || '-'}`);
+  L.push(`Rows read:          ${inr(rows.length)}` + (notes.blank ? `  (${inr(ROWS_IN_FILE)} in file, ${notes.blank} blank rows dropped)` : ''));
+  L.push(`Total net volume:   ${inr(total)} ${cfg.units_label}` + (notes.returns ? `  (gross ${inr(gross)}, ${inr(notes.returns)} return rows netted)` : ''));
+  L.push(`Distinct sources:   ${new Set(rows.map(r => r.source)).size}`);
+  L.push(`Distinct DCs:       ${new Set(rows.map(r => r.dc)).size} (after merges; ${inr(notes.merged)} rows merged)`);
+  L.push(`Unmapped:           ${inr(um)} ${cfg.units_label} (${pct(total ? um / total : 0)})`);
+  if (notes.nonNumeric || notes.blankVol) L.push(`Volume not a number: ${notes.nonNumeric} rows, blank: ${notes.blankVol} rows (counted as 0)`);
+  L.push(!LOCS ? 'Locations:          no locations file yet' : unresolved.length ? `Unresolved locations (${unresolved.length}): ${unresolved.slice(0, 20).map(u => u.value + ' (' + u.type + ')').join(', ')}` : 'Locations:          all resolved');
+  if (filtered) L.push(`View: ${inr(view.length)} rows after filters - acceptance checks skipped (they apply to the full data)`);
+  else if (checks.length) {
+    L.push('Acceptance checks:');
+    for (const c of checks) { const share = Math.abs(c.expected) < 1 && c.expected !== 0, f = share ? pct : inr;
+      L.push(`  [${c.result}] ${c.check}: expected ${f(c.expected)}, got ${c.actual === null ? '-' : f(c.actual)}`); }
+    const fails = checks.filter(c => c.result !== 'PASS');
+    L.push(`  ${checks.length - fails.length}/${checks.length} passed` + (fails.length ? '  <-- FAILED: ' + fails.map(c => c.check).join('; ') : ''));
+  }
+  $('summary').textContent = L.join('\n');
+
+  let al = '';
+  if (checks.some(c => c.result !== 'PASS')) al += `<div class="alert alert-err">RUN FAILED: acceptance check(s) did not pass — ${esc(checks.filter(c => c.result !== 'PASS').map(c => c.check).join('; '))}</div>`;
+  else if (checks.length) al += `<div class="alert alert-ok">All ${checks.length} acceptance checks passed.</div>`;
+  const mapsOk = LOCS && !unresolved.length;
+  if (!LOCS) al += `<div class="alert alert-warn">Maps need a locations file (step 3). The matrix is shown with sources as "Unresolved" state until then.</div>`;
+  else if (unresolved.length) al += `<div class="alert alert-err">MAPS NOT DRAWN: ${unresolved.length} location(s) unresolved — download unresolved_locations.csv, fix the locations file and upload it again.\n` +
+    unresolved.slice(0, 30).map(u => `  - ${u.type}: ${u.value || '(blank)'}: ${u.reason}`).join('\n') + '</div>';
+  for (const {l, r} of stateMis) al += `<div class="alert alert-warn">CHECK STATE: ${esc(l.id)} — you gave "${esc(l.state)}", lookup says "${esc(r.state)}". Your state is used; confirm or fix the locations file.</div>`;
+  for (const r of resolved.filter(r => r.note && /replaced by boundary/.test(r.note))) al += `<div class="alert alert-warn">Note: ${esc(r.id)}: ${esc(r.note)}</div>`;
+  $('alerts').innerHTML = al;
+
+  LAST = {cfg, rows, view, T, measure, units, level, rowKey, unresolved, resolved, checks, mapsOk, stateMis, filtered,
+          size: $('size').value, caption: $('caption').value.trim()};
+  $('dlUnres').classList.toggle('hidden', !unresolved.length);
+  const views = [['dc_map', 'DC map'], ['source_map', 'Source map'], ['density', 'Density'], ['flow', 'Flows'], ['matrix', 'Matrix']];
+  $('tabs').innerHTML = views.map(([k, t]) => `<button class="tab${k === CURRENT_VIEW ? ' active' : ''}" data-v="${k}"${k !== 'matrix' && !mapsOk ? ' disabled style="opacity:.45"' : ''}>${t}</button>`).join('');
+  if (!mapsOk) CURRENT_VIEW = 'matrix';
+  $('tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { if (b.disabled) return; CURRENT_VIEW = b.dataset.v; showView(); }));
+  $('results').classList.remove('hidden');
+  showView();
+  $('results').scrollIntoView({behavior: 'smooth'});
+}
+
+// ── Charts ──────────────────────────────────────────────────────────────
+function layoutPx(size) { const [w, h] = SIZES_PT[size]; return [Math.round(w * 96 / 72 * SCREEN_K), Math.round(h * 96 / 72 * SCREEN_K)]; }
+function showView() {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.v === CURRENT_VIEW));
+  const fig = makeFigure(CURRENT_VIEW, LAST);
+  Plotly.newPlot('chart', fig.data, fig.layout, {displaylogo: false, responsive: false,
+    modeBarButtonsToRemove: ['select2d', 'lasso2d', 'toImage']});
+}
+function partnersOf(rows, keyFn, partnerFn) {
+  const m = new Map();
+  for (const r of rows) { const k = keyFn(r), p = partnerFn(r); if (!m.has(k)) m.set(k, new Map()); const pm = m.get(k); pm.set(p, (pm.get(p) || 0) + r.v); }
+  const out = {}; for (const [k, pm] of m) out[k] = [...pm].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, v]) => `${p} (${inr(v)})`).join(', ');
+  return out;
+}
+function boundaryTrace() {
+  const xs = [], ys = [];
+  eachRing(GEO, ring => { for (const [x, y] of ring) { xs.push(x); ys.push(y); } xs.push(null); ys.push(null); });
+  return {type: 'scatter', x: xs, y: ys, mode: 'lines', fill: 'toself', fillcolor: LIGHT, line: {color: GREY, width: 0.6}, hoverinfo: 'skip', showlegend: false};
+}
+function mapLayout(W, H, caption) {
+  const [minx, miny, maxx, maxy] = GEO.bounds, lat0 = (miny + maxy) / 2;
+  const L = {width: W, height: H, margin: {l: 4, r: 4, t: 4, b: caption ? 26 : 4}, plot_bgcolor: '#fff', paper_bgcolor: '#fff',
+    xaxis: {visible: false, range: [minx - 0.5, maxx + 0.5], fixedrange: false},
+    yaxis: {visible: false, range: [miny - 0.5, maxy + 0.5], scaleanchor: 'x', scaleratio: 1 / Math.cos(lat0 * Math.PI / 180)},
+    font: {family: FONT_BODY, color: NAVY, size: 11 * SCREEN_K / 2 * 1.6}, showlegend: false, annotations: []};
+  if (caption) L.annotations.push({text: esc(caption), xref: 'paper', yref: 'paper', x: 0, y: 0, yshift: -20, xanchor: 'left', showarrow: false, font: {size: 18, color: GREY, family: FONT_BODY}});
+  return L;
+}
+// Project lon/lat to pixels for label placement (matches the fixed axis ranges)
+function projector(W, H, L) {
+  const [x0, x1] = L.xaxis.range, [y0, y1] = L.yaxis.range, ratioY = L.yaxis.scaleratio;
+  const pw = W - L.margin.l - L.margin.r, ph = H - L.margin.t - L.margin.b;
+  const s = Math.min(pw / (x1 - x0), ph / ((y1 - y0) * ratioY));
+  const ox = L.margin.l + (pw - s * (x1 - x0)) / 2, oy = L.margin.t + (ph - s * (y1 - y0) * ratioY) / 2;
+  return (lon, lat) => [ox + (lon - x0) * s, oy + (y1 - lat) * s * ratioY];
+}
+// Greedy label placement: try 8 positions around each bubble, avoid overlaps (biggest first)
+function placeLabels(pts, proj, fontPx) {
+  const boxes = pts.map(p => { const [x, y] = proj(p.lon, p.lat); return {x0: x - p.r, y0: y - p.r, x1: x + p.r, y1: y + p.r}; });
+  const placed = [], out = [];
+  const ov = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  pts.forEach((p, i) => {
+    const [x, y] = proj(p.lon, p.lat);
+    const w = Math.max(...p.label.split('<br>').map(s => s.length)) * fontPx * 0.58 + 4, h = p.label.split('<br>').length * fontPx * 1.2 + 2;
+    const g = p.r + 4;
+    const cands = [[g, -h / 2], [-g - w, -h / 2], [-w / 2, -g - h], [-w / 2, g], [g * .75, -g * .75 - h], [-g * .75 - w, -g * .75 - h], [g * .75, g * .75], [-g * .75 - w, g * .75],
+                   [g + 18, -h / 2], [-g - w - 18, -h / 2], [-w / 2, -g - h - 18], [-w / 2, g + 18]];
+    let best = null, bestS = Infinity;
+    for (const [dx, dy] of cands) {
+      const b = {x0: x + dx, y0: y + dy, x1: x + dx + w, y1: y + dy + h};
+      let s = 0; for (const q of placed) s += ov(b, q); boxes.forEach((q, j) => { if (j !== i) s += ov(b, q) * 0.5; });
+      if (s < bestS) { bestS = s; best = b; } if (s === 0) break;
+    }
+    placed.push(best);
+    out.push({x: p.lon, y: p.lat, ax: best.x0 + w / 2 - x, ay: best.y0 + h / 2 - y});
+  });
+  return out;
+}
+function bubbleFig(kind, D, W, H) {
+  const hl = new Set(D.cfg.highlight), rows = D.view;
+  let pts;
+  if (kind === 'dc_map') {
+    const m = new Map(); for (const r of rows) if (r.dcLat !== null) { const p = m.get(r.dcName) || {name: r.dcName, lat: r.dcLat, lon: r.dcLon, value: 0, highlight: hl.has(r.dcName) || hl.has(r.dc)}; p.value += r.v; m.set(r.dcName, p); }
+    const part = partnersOf(rows.filter(r => !r.unmapped), r => r.dcName, r => r.source);
+    pts = [...m.values()].map(p => ({...p, partners: part[p.name] || '-'}));
+  } else {
+    const m = new Map(); for (const r of rows) if (!r.unmapped && r.srcLat !== null) { const p = m.get(r.source) || {name: r.source, lat: r.srcLat, lon: r.srcLon, value: 0, highlight: hl.has(r.source)}; p.value += r.v; m.set(r.source, p); }
+    const part = partnersOf(rows.filter(r => !r.unmapped), r => r.source, r => r.dcName);
+    pts = [...m.values()].map(p => ({...p, partners: part[p.name] || '-'}));
+  }
+  pts.sort((a, b) => b.value - a.value);
+  let note = '';
+  if (kind === 'source_map' && pts.length > D.cfg.top_n) { note = `+ ${pts.length - D.cfg.top_n} others`; pts = pts.slice(0, D.cfg.top_n); }
+  const L = mapLayout(W, H, D.caption), proj = projector(W, H, L);
+  const vmax = Math.max(1, ...pts.map(p => p.value)), rmax = (D.size === 'full' ? 34 : 28) * SCREEN_K;
+  pts.forEach(p => { p.r = Math.sqrt(Math.max(0, p.value) / vmax) * rmax; p.label = `${esc(p.name)}<br>${inr(p.value)}`; });   // area ∝ value
+  const fontPx = 9 * SCREEN_K;
+  const pos = placeLabels(pts, proj, fontPx);
+  const total = D.T.total || 1;
+  L.annotations.push(...pts.map((p, i) => ({x: p.lon, y: p.lat, xref: 'x', yref: 'y', text: p.label, showarrow: true, arrowhead: 0, arrowwidth: 0.7,
+    arrowcolor: Math.hypot(pos[i].ax, pos[i].ay) > p.r + 30 ? GREY : 'rgba(0,0,0,0)', ax: pos[i].ax, ay: pos[i].ay, standoff: p.r,
+    font: {family: FONT_LABEL, size: fontPx, color: p.highlight ? PINK : NAVY}, align: 'left'})));
+  if (note) L.annotations.push({text: note, xref: 'paper', yref: 'paper', x: 1, y: 0, xanchor: 'right', yanchor: 'bottom', showarrow: false, font: {size: fontPx, color: GREY}});
+  return {data: [boundaryTrace(), {type: 'scatter', x: pts.map(p => p.lon), y: pts.map(p => p.lat), mode: 'markers',
+    marker: {size: pts.map(p => 2 * p.r), color: pts.map(p => p.highlight ? PINK : NAVY), opacity: 0.75, line: {color: '#fff', width: 1}},
+    hovertext: pts.map(p => `<b>${esc(p.name)}</b><br>${inr(p.value)} ${D.units} · ${pct(p.value / total)} of total<br>Top partners: ${esc(p.partners)}`),
+    hoverinfo: 'text', showlegend: false}], layout: L};
+}
+function densityFig(D, W, H) {
+  const L = mapLayout(W, H, D.caption), step = 0.6;
+  const cells = new Map(), names = new Map();
+  for (const r of D.view) if (!r.unmapped && r.srcLat !== null) {
+    const i = Math.floor(r.srcLon / step), j = Math.floor(r.srcLat / step), k = i + ',' + j;
+    cells.set(k, (cells.get(k) || 0) + r.v);
+    const nm = names.get(k) || new Map(); nm.set(r.source, (nm.get(r.source) || 0) + r.v); names.set(k, nm);
+  }
+  // cells drawn as square markers above the shaded map (a heatmap layer would sit underneath it)
+  const proj = projector(W, H, L), px = Math.abs(proj(step, 0)[0] - proj(0, 0)[0]);
+  const total = D.T.total || 1, ks = [...cells.keys()];
+  const xs = ks.map(k => (+k.split(',')[0] + 0.5) * step), ys = ks.map(k => (+k.split(',')[1] + 0.5) * step), vs = ks.map(k => cells.get(k));
+  const ht = ks.map((k, i) => { const top = [...names.get(k)].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, w]) => `${esc(n)} (${inr(w)})`).join(', ');
+    return `${inr(vs[i])} ${D.units} · ${pct(vs[i] / total)} of total<br>Top sources: ${top}`; });
+  return {data: [boundaryTrace(), {type: 'scatter', x: xs, y: ys, mode: 'markers', hovertext: ht, hoverinfo: 'text',
+    marker: {symbol: 'square', size: px * 0.95, color: vs, colorscale: HEAT, cmin: 0, cmax: Math.max(1, ...vs), line: {width: 0},
+      colorbar: {thickness: 10, len: 0.6, outlinewidth: 0, tickfont: {size: 16, color: NAVY}, tickformat: ',d'}}}], layout: L};
+}
+function flowFig(D, W, H) {
+  const L = mapLayout(W, H, D.caption), hl = new Set(D.cfg.highlight), total = D.T.total || 1;
+  const m = new Map();
+  for (const r of D.view) if (!r.unmapped && r.srcLat !== null && r.dcLat !== null) {
+    const k = r.source + '\u0001' + r.dcName; const f = m.get(k) || {source: r.source, dc: r.dcName, s: [r.srcLon, r.srcLat], d: [r.dcLon, r.dcLat], value: 0};
+    f.value += r.v; m.set(k, f);
+  }
+  const flows = [...m.values()].filter(f => f.value > 0 && f.value / total >= D.cfg.min_flow_share).sort((a, b) => a.value - b.value);
+  const vmax = Math.max(1, ...flows.map(f => f.value));
+  const data = [boundaryTrace()];
+  for (const f of flows) { const t = f.value / vmax;
+    data.push({type: 'scatter', x: [f.s[0], f.d[0]], y: [f.s[1], f.d[1]], mode: 'lines', line: {color: mix(0.25 + 0.75 * t), width: (0.5 + 5 * t) * SCREEN_K / 1.5},
+      hovertext: `<b>${esc(f.source)} → ${esc(f.dc)}</b><br>${inr(f.value)} ${D.units} · ${pct(f.value / total)} of total`, hoverinfo: 'text', showlegend: false}); }
+  const srcs = new Map(flows.map(f => [f.source, f.s]));
+  data.push({type: 'scatter', x: [...srcs.values()].map(s => s[0]), y: [...srcs.values()].map(s => s[1]), mode: 'markers', marker: {size: 5 * SCREEN_K / 1.5, color: GREEN}, hovertext: [...srcs.keys()], hoverinfo: 'text'});
+  const dcs = new Map(); for (const r of D.view) if (r.dcLat !== null) dcs.set(r.dcName, {name: r.dcName, lon: r.dcLon, lat: r.dcLat, highlight: hl.has(r.dcName) || hl.has(r.dc)});
+  const dl = [...dcs.values()];
+  data.push({type: 'scatter', x: dl.map(d => d.lon), y: dl.map(d => d.lat), mode: 'markers', marker: {size: 10 * SCREEN_K / 1.5, color: dl.map(d => d.highlight ? PINK : NAVY), line: {color: '#fff', width: 1}}, hovertext: dl.map(d => d.name), hoverinfo: 'text'});
+  const proj = projector(W, H, L), fontPx = 9 * SCREEN_K;
+  dl.forEach(d => { d.r = 6; d.label = esc(d.name); });
+  const pos = placeLabels(dl, proj, fontPx);
+  L.annotations.push(...dl.map((d, i) => ({x: d.lon, y: d.lat, text: d.label, showarrow: true, arrowcolor: 'rgba(0,0,0,0)', ax: pos[i].ax, ay: pos[i].ay,
+    font: {family: FONT_LABEL, size: fontPx, color: d.highlight ? PINK : NAVY}})));
+  return {data, layout: L};
+}
+function mix(t) {  // LIGHT -> NAVY
+  const a = [0xF3, 0xF3, 0xF8], b = [0x1E, 0x14, 0x50];
+  return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',') + ')';
+}
+function matrixFig(D, W0, H0) {
+  const M = D.T.matrix, hl = new Set(D.cfg.highlight), total = M.total || 1;
+  const fontPx = Math.max(10, Math.min(16, 260 / Math.max(M.rows.length, M.cols.length, 1))) * SCREEN_K / 2 * 1.4;
+  const W = Math.max(W0, 220 + (M.cols.length + 1) * fontPx * 5.2), H = Math.max(H0, 170 + (M.rows.length + 1) * fontPx * 1.9);
+  const xs = [...M.cols, 'Total'], ys = [...M.rows, 'Total'];
+  const partner = D.rowKey === 'source' ? (D.view.some(r => r.vendor) ? 'vendor' : null) : 'source';
+  const tops = partner ? partnersOf(D.view, r => r[D.rowKey] + '\u0001' + r.dcName, r => r[partner]) : {};
+  const z = ys.map(r => xs.map(c => (r === 'Total' || c === 'Total') ? null : (M.cell(r, c) || null)));
+  const vmax = Math.max(1, ...z.flat().filter(v => v !== null));
+  const text = ys.map(r => xs.map(c => { const v = r === 'Total' ? (c === 'Total' ? M.total : M.colT.get(c)) : c === 'Total' ? M.rowT.get(r) : M.cell(r, c); return v ? inr(v) : ''; }));
+  const hov = ys.map((r, i) => xs.map((c, j) => { const v = (r === 'Total' || c === 'Total') ? null : M.cell(r, c); if (!v) return '';
+    return `<b>${esc(r)} → ${esc(c)}</b><br>${inr(v)} ${D.units} · ${pct(v / total)} of total` + (partner ? `<br>Top ${partner}s: ${esc(tops[r + '\u0001' + c] || '-')}` : ''); }));
+  const ann = [];
+  ys.forEach((r, i) => xs.forEach((c, j) => { if (!text[i][j]) return;
+    const isT = r === 'Total' || c === 'Total', v = z[i][j];
+    ann.push({x: c, y: r, text: text[i][j], showarrow: false, font: {family: isT ? FONT_LABEL : FONT_BODY, size: fontPx, color: !isT && v > 0.55 * vmax ? '#fff' : NAVY}}); }));
+  if (D.caption) ann.push({text: esc(D.caption), xref: 'paper', yref: 'paper', x: 0, y: 0, yshift: -40, xanchor: 'left', showarrow: false, font: {size: fontPx * .9, color: GREY}});
+  return {data: [{type: 'heatmap', x: xs, y: ys, z, text: hov, hoverinfo: 'text', hoverongaps: false, colorscale: HEAT, zmin: 0, zmax: vmax, xgap: 1.5, ygap: 1.5,
+      colorbar: {thickness: 10, len: 0.7, outlinewidth: 0, tickfont: {size: fontPx * .85, color: NAVY}, tickformat: ',d', x: 1.02}}],
+    layout: {width: W, height: H, margin: {l: 10, r: 10, t: 10, b: D.caption ? 50 : 10}, plot_bgcolor: '#fff', paper_bgcolor: '#fff', annotations: ann,
+      xaxis: {side: 'top', tickangle: -40, tickfont: {family: FONT_LABEL, size: fontPx, color: NAVY}, automargin: true, showgrid: false,
+              ticktext: xs.map(c => hl.has(c) ? `<span style="color:${PINK}">${esc(c)}</span>` : esc(c)), tickvals: xs},
+      yaxis: {autorange: 'reversed', tickfont: {family: FONT_LABEL, size: fontPx, color: NAVY}, automargin: true, showgrid: false},
+      font: {family: FONT_BODY, color: NAVY}}};
+}
+function makeFigure(view, D) {
+  const [W, H] = layoutPx(D.size);
+  if (view === 'matrix') return matrixFig(D, W, H);
+  if (view === 'density') return densityFig(D, W, H);
+  if (view === 'flow') return flowFig(D, W, H);
+  return bubbleFig(view, D, W, H);
+}
+
+// ── Downloads ───────────────────────────────────────────────────────────
+const FILE_NAMES = {dc_map: 'dc_volume_map', source_map: 'source_volume_map', density: 'density_map', flow: 'flow_map', matrix: 'matrix_heatmap'};
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function toCsv(aoa) { return aoa.map(r => r.map(c => { const s = String(c ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n') + '\n'; }
+$('dlPng').addEventListener('click', () => {
+  const gd = $('chart'); const scale = 300 / (96 * SCREEN_K);    // -> 300 dpi at the slide size
+  Plotly.downloadImage(gd, {format: 'png', width: gd.layout.width, height: gd.layout.height, scale, filename: FILE_NAMES[CURRENT_VIEW]});
+});
+$('dlSvg').addEventListener('click', () => {
+  const gd = $('chart'); Plotly.downloadImage(gd, {format: 'svg', width: gd.layout.width, height: gd.layout.height, filename: FILE_NAMES[CURRENT_VIEW]});
+});
+$('dlHtml').addEventListener('click', () => {
+  const gd = $('chart');
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${FILE_NAMES[CURRENT_VIEW]}</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"><\/script></head>
+<body style="margin:0;background:#fff"><div id="c"></div><script>Plotly.newPlot('c', ${JSON.stringify(gd.data)}, ${JSON.stringify(gd.layout)}, {displaylogo:false});<\/script></body></html>`;
+  download(new Blob([html], {type: 'text/html'}), FILE_NAMES[CURRENT_VIEW] + '.html');
+});
+$('dlUnres').addEventListener('click', () => {
+  download(new Blob([toCsv([['type', 'value', 'reason'], ...LAST.unresolved.map(u => [u.type, u.value, u.reason])])], {type: 'text/csv'}), 'unresolved_locations.csv');
+});
+const XL_INR = '[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;##,##0';
+function sheet(aoa, fmtCols) {
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+  for (let R = 1; R <= range.e.r; R++) for (let C = 0; C <= range.e.c; C++) {
+    const ref = XLSX.utils.encode_cell({r: R, c: C}), cell = ws[ref]; if (!cell || cell.t !== 'n') continue;
+    const h = String(aoa[0][C] || ''); cell.z = /share/i.test(h) ? '0.0%' : (fmtCols === 'all' && C > 0) || /value|total/i.test(h) ? XL_INR : cell.z;
+  }
+  ws['!cols'] = aoa[0].map(h => ({wch: Math.max(10, Math.min(40, String(h).length + 4))}));
+  return ws;
+}
+$('dlXlsx').addEventListener('click', () => {
+  const D = LAST, T = D.T, wb = XLSX.utils.book_new();
+  const add = (name, aoa, f) => XLSX.utils.book_append_sheet(wb, sheet(aoa, f), name);
+  add('By DC', [['rank', 'dc', 'dc_name', 'value', 'share', 'cum_share', 'highlight'], ...T.byDc.map(x => [x.rank, x.key, x.dc_name, x.value, x.share, x.cum_share, x.highlight])]);
+  add('By Source', [['rank', 'source', 'state', 'unmapped', 'value', 'share', 'cum_share'], ...T.bySource.map(x => [x.rank, x.key || '(blank)', x.state, x.unmapped, x.value, x.share, x.cum_share])]);
+  add('By State', [['rank', 'state', 'value', 'share', 'cum_share'], ...T.byState.map(x => [x.rank, x.key, x.value, x.share, x.cum_share])]);
+  add('By Vendor', [['rank', 'vendor', 'value', 'share', 'cum_share'], ...T.byVendor.map(x => [x.rank, x.key, x.value, x.share, x.cum_share])]);
+  const M = T.matrix;
+  add('Matrix', [[D.level, ...M.cols, 'Total'], ...M.rows.map(r => [r, ...M.cols.map(c => M.cell(r, c) || ''), M.rowT.get(r)]), ['Total', ...M.cols.map(c => M.colT.get(c)), M.total]], 'all');
+  add('Flows', [['source', 'dc_name', 'value', 'share'], ...T.flows.map(f => [f.source, f.dc_name, f.value, f.share])]);
+  add('Unmapped', [['source', 'value', 'share'], ...T.unmapped.map(u => [u.source, u.value, u.share])]);
+  add('Checks', [['check', 'expected', 'actual', 'tolerance', 'result'], ...D.checks.map(c => [c.check, c.expected, c.actual, c.tolerance, c.result])]);
+  add('Locations', [['location_id', 'location_name', 'type', 'pincode', 'city', 'state_given', 'lat', 'lon', 'state', 'method', 'note'],
+    ...D.resolved.map(l => [l.id, l.name, l.type, l.pincode, l.city, (LOCS.find(x => x.id === l.id && x.type === l.type) || {}).state || '', l.lat, l.lon, l.state, l.method, l.note])]);
+  add('Unresolved', [['type', 'value', 'reason'], ...D.unresolved.map(u => [u.type, u.value, u.reason])]);
+  if (D.stateMis.length) add('State mismatches', [['location_id', 'state_given', 'state_found'], ...D.stateMis.map(({l, r}) => [l.id, l.state, r.state])]);
+  add('Run info', [['setting', 'value'], ['project', D.cfg.project], ['measure', D.measure], ['matrix rows', D.level],
+    ['month from', $('mFrom').value || 'all'], ['month to', $('mTo').value || 'all'], ['dc', $('fDc').value || 'all'], ['source', $('fSrc').value || 'all'],
+    ['highlight', D.cfg.highlight.join(', ')], ['rows in view', D.view.length], ['total in view', T.total]]);
+  XLSX.writeFile(wb, (D.cfg.project || 'volheat') + '_summary.xlsx');
+});
+</script>
+</body>
+</html>
